@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import SettingsPage from '~/pages/app/settings.vue'
+import { createTestI18n } from './setup'
 
 describe('Settings Page', () => {
     it('renders the change password link', async () => {
         const component = await mountSuspended(SettingsPage, {
             global: {
+                plugins: [createTestI18n()],
                 stubs: {
                     NuxtLink: true
                 }

@@ -1,35 +1,23 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import Header from '~/components/app/Header.vue'
-
-// Mock useI18n
-const mockT = vi.fn((key) => key)
-const mockLocale = { value: 'en' }
-vi.mock('vue-i18n', () => ({
-    useI18n: () => ({
-        t: mockT,
-        locale: mockLocale
-    })
-}))
+import { createTestI18n } from './setup'
 
 describe('i18n Support', () => {
     it('uses translation keys in Header', async () => {
         const component = await mountSuspended(Header, {
             global: {
+                plugins: [createTestI18n()],
                 stubs: {
                     NuxtLink: { template: '<a><slot /></a>' },
                     ThemeToggle: true
-                },
-                mocks: {
-                    $colorMode: { preference: 'light', value: 'light', unknown: false },
-                    $t: mockT
                 }
             }
         })
 
-        expect(mockT).toHaveBeenCalledWith('features_nav')
-        expect(mockT).toHaveBeenCalledWith('pricing_nav')
-        expect(mockT).toHaveBeenCalledWith('login')
-        expect(mockT).toHaveBeenCalledWith('get_started')
+        expect(component.text()).toContain('Features')
+        expect(component.text()).toContain('Pricing')
+        expect(component.text()).toContain('Login')
+        expect(component.text()).toContain('Get Started')
     })
 })

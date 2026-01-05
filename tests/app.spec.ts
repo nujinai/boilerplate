@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import DashboardPage from '~/pages/app/index.vue'
+import { createTestI18n } from './setup'
 
 // Mock useSupabaseUser
 const mockUseSupabaseUser = vi.fn()
@@ -12,19 +13,17 @@ describe('Dashboard', () => {
 
         const component = await mountSuspended(DashboardPage, {
             global: {
+                plugins: [createTestI18n()],
                 stubs: {
-                    NuxtLink: true
-                },
-                mocks: {
-                    $colorMode: { preference: 'light', value: 'light', unknown: false },
-                    $t: (key: string) => key,
-                    useI18n: () => ({
-                        t: (key: string) => key
-                    })
+                    NuxtLink: true,
+                    AreaChart: true,
+                    BarChart: true,
+                    DonutChart: true,
+                    BubbleChart: true
                 }
             }
         })
-        expect(component.text()).toContain('dashboard_overview')
+        expect(component.text()).toContain('Total Users')
         expect(component.text()).toContain('31K')
     })
 })

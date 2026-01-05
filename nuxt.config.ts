@@ -6,7 +6,7 @@ export default defineNuxtConfig({
     '@nuxtjs/supabase',
     '@nuxtjs/i18n',
     '@pinia/nuxt',
-    '@nuxtjs/color-mode',
+    ...(process.env.NODE_ENV !== 'test' ? ['@nuxtjs/color-mode'] : []),
     '@nuxt/test-utils/module',
     'nuxt-charts',
     '@vite-pwa/nuxt'
