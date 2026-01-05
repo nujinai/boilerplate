@@ -1,26 +1,46 @@
+<script setup lang="ts">
+const client = useSupabaseClient()
+const router = useRouter()
+const route = useRoute()
+const { t } = useI18n()
+
+const pageTitle = computed(() => {
+  if (route.path === '/app') return t('dashboard')
+  if (route.path === '/app/settings') return t('settings')
+  if (route.path === '/app/profile') return t('profile')
+  return t('dashboard')
+})
+
+const logout = async () => {
+  const { error } = await client.auth.signOut()
+  if (!error) {
+    router.push('/')
+  }
+}
+</script>
+
 <template>
-  <div class="drawer lg:drawer-open bg-base-100 text-base-content font-sans">
+  <div class="drawer min-h-screen bg-base-200 lg:drawer-open">
     <input id="my-drawer-2" type="checkbox" class="drawer-toggle" />
     
     <div class="drawer-content flex flex-col min-h-screen">
-      <!-- Navbar for mobile -->
-      <div class="w-full navbar bg-base-100 lg:hidden border-b border-base-200 sticky top-0 z-30">
-        <div class="flex-none">
-          <label for="my-drawer-2" class="btn btn-square btn-ghost">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-          </label>
-        </div> 
-        <div class="flex-1 px-2 mx-2 font-bold">{{ $t('app_dashboard') }}</div>
-        <div class="flex-none">
-            <ThemeToggle />
-        </div>
-      </div>
-      
       <!-- Main Content -->
-      <main class="flex-1 p-6 md:p-10 bg-base-100/50">
-        <slot />
+      <main class="flex-1">
+        <div class="grid grid-cols-12 grid-rows-[min-content] gap-y-12 p-4 lg:gap-x-12 lg:p-10">
+          <!-- header -->
+          <header class="col-span-12 flex items-center gap-2 lg:gap-4">
+            <label for="my-drawer-2" class="btn btn-square btn-ghost drawer-button lg:hidden">
+              <svg data-src="https://unpkg.com/heroicons/20/solid/bars-3.svg" class="h-5 w-5"></svg>
+            </label>
+            <div class="grow">
+              <h1 class="lg:text-2xl lg:font-light">{{ pageTitle }}</h1>
+            </div>
+          </header>
+          <!-- /header -->
+          <slot />
+        </div>
       </main>
-    </div> 
+    </div>
     
     <AppSidebar />
   </div>

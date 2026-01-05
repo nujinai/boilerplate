@@ -7,7 +7,8 @@ export default defineNuxtConfig({
     '@nuxtjs/i18n',
     '@pinia/nuxt',
     '@nuxtjs/color-mode',
-    '@nuxt/test-utils/module'
+    '@nuxt/test-utils/module',
+    'nuxt-charts'
   ],
   colorMode: {
     preference: 'system',
@@ -38,5 +39,15 @@ export default defineNuxtConfig({
     vueI18n: './i18n.config.ts'
   },
   css: ['~/assets/css/main.css'],
+  app: {
+    head: {
+      script: [
+        {
+          src: 'https://cdn.jsdelivr.net/npm/external-svg-loader@1.6.10/svg-loader.min.js',
+          async: true
+        }
+      ]
+    }
+  },
   devtools: { enabled: true }
 })
