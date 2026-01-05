@@ -4,6 +4,5 @@
     <main class="flex-1 w-full bg-base-100">
       <slot />
     </main>
-    <AppFooter />
   </div>
 </template>
