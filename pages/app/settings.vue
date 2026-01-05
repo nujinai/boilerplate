@@ -1,176 +1,46 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useUsers } from '~/modules/user-management/composables/useUsers'
-
-const supabase = useSupabaseClient()
-const user = useSupabaseUser()
-const { updateUser } = useUsers()
-
-const email = ref('')
-const name = ref('')
-const role = ref('')
-const newPassword = ref('')
-const confirmPassword = ref('')
-const error = ref('')
-const successMessage = ref('')
-const loading = ref(false)
-
-// Add page meta data
 definePageMeta({
-  pageName: 'Profile Settings'
-});
-
-// Load user's information when component mounts
-onMounted(async () => {
-  if (user.value) {
-    const { data: { user: userData }, error: userError } = await supabase.auth.getUser()
-    if (userError) {
-      error.value = userError.message
-      return
-    }
-    email.value = userData.email || ''
-    name.value = userData.user_metadata?.name || ''
-    role.value = userData.user_metadata?.role || ''
-  }
+  layout: 'app',
+  middleware: 'auth'
 })
-
-const isAdmin = computed(() => role.value === 'admin')
-const isManager = computed(() => role.value === 'manager')
-
-const updateProfile = async () => {
-  loading.value = true
-  error.value = ''
-  successMessage.value = ''
-
-  try {
-    // Update email if changed
-    if (email.value !== user.value?.email) {
-      const { error: emailError } = await supabase.auth.updateUser({ email: email.value })
-      if (emailError) throw emailError
-    }
-
-    // Update name and role
-    const { error: updateError } = await updateUser({
-      id: user.value?.id,
-      email: email.value,
-      user_metadata: {
-        name: name.value,
-        role: role.value
-      }
-    })
-    if (updateError) throw updateError
-
-    // Update password if provided
-    if (newPassword.value) {
-      if (newPassword.value !== confirmPassword.value) {
-        throw new Error("Passwords don't match")
-      }
-      const { error: passwordError } = await supabase.auth.updateUser({ password: newPassword.value })
-      if (passwordError) throw passwordError
-    }
-
-    successMessage.value = 'Profile updated successfully'
-    newPassword.value = ''
-    confirmPassword.value = ''
-  } catch (err) {
-    error.value = err.message
-  } finally {
-    loading.value = false
-  }
-}
 </script>
 
 <template>
-  <div class="container mx-auto px-4 py-8">
-    <div class="card bg-base-100 shadow">
-      <div class="card-body">
-        <form @submit.prevent="updateProfile">
-          <div class="form-control">
-            <label class="label" for="email">
-              <span class="label-text">Email</span>
-            </label>
-            <input
-              id="email"
-              v-model="email"
-              type="email"
-              placeholder="email@example.com"
-              class="input input-bordered"
-              required
-            />
-          </div>
-          <div class="form-control mt-4">
-            <label class="label" for="name">
-              <span class="label-text">Name</span>
-            </label>
-            <input
-              id="name"
-              v-model="name"
-              type="text"
-              placeholder="Your Name"
-              class="input input-bordered"
-              required
-            />
-          </div>
-          <div class="form-control mt-4">
-            <label class="label" for="role">
-              <span class="label-text">Role</span>
-            </label>
-            <input
-              id="role"
-              v-model="role"
-              type="text"
-              class="input input-bordered"
-              disabled
-            />
-          </div>
-          <div class="form-control mt-4">
-            <label class="label" for="newPassword">
-              <span class="label-text">New Password</span>
-            </label>
-            <input
-              id="newPassword"
-              v-model="newPassword"
-              type="password"
-              placeholder="••••••••"
-              class="input input-bordered"
-            />
-          </div>
-          <div class="form-control mt-4">
-            <label class="label" for="confirmPassword">
-              <span class="label-text">Confirm New Password</span>
-            </label>
-            <input
-              id="confirmPassword"
-              v-model="confirmPassword"
-              type="password"
-              placeholder="••••••••"
-              class="input input-bordered"
-            />
-          </div>
-          <div v-if="error" class="text-error mt-4">{{ error }}</div>
-          <div v-if="successMessage" class="text-success mt-4">{{ successMessage }}</div>
-          <div class="form-control mt-6">
-            <button type="submit" class="btn btn-primary" :disabled="loading">
-              {{ loading ? 'Updating...' : 'Update Profile' }}
-            </button>
-          </div>
-        </form>
+  <div>
+    <h1 class="text-3xl font-bold mb-8">{{ $t('settings_title') }}</h1>
+    
+    <div class="grid gap-6">
+       <!-- General Settings -->
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">{{ $t('general_preferences') }}</h2>
+          <div class="divider"></div>
 
-        <!-- Role-specific settings -->
-        <div v-if="isAdmin || isManager" class="mt-8">
-          <h2 class="text-xl font-semibold mb-4">Advanced Settings</h2>
-          <div v-if="isAdmin" class="form-control">
+          <div class="form-control">
             <label class="label cursor-pointer">
-              <span class="label-text">Enable system-wide maintenance mode</span> 
-              <input type="checkbox" class="toggle toggle-primary" />
+              <span class="label-text">{{ $t('email_notifications') }}</span>
+              <input type="checkbox" :checked="true" class="checkbox checkbox-primary" />
+            </label>
+            <label class="label-text-alt ml-1 opacity-70">{{ $t('email_notifications_desc') }}</label>
+          </div>
+
+           <div class="form-control mt-4">
+            <label class="label cursor-pointer">
+              <span class="label-text">{{ $t('marketing_emails') }}</span>
+              <input type="checkbox" class="checkbox checkbox-primary" />
             </label>
           </div>
-          <div v-if="isManager || isAdmin" class="form-control mt-4">
-            <label class="label cursor-pointer">
-              <span class="label-text">Receive daily user activity reports</span> 
-              <input type="checkbox" class="toggle toggle-primary" />
-            </label>
-          </div>
+        </div>
+      </div>
+
+      <!-- Security Settings -->
+       <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">{{ $t('security') }}</h2>
+          <div class="divider"></div>
+           <div class="flex flex-col gap-4">
+                <NuxtLink to="/update-password" class="btn btn-outline btn-warning w-fit">{{ $t('change_pass') }}</NuxtLink>
+           </div>
         </div>
       </div>
     </div>
