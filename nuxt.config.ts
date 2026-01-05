@@ -8,7 +8,8 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@nuxtjs/color-mode',
     '@nuxt/test-utils/module',
-    'nuxt-charts'
+    'nuxt-charts',
+    '@vite-pwa/nuxt'
   ],
   colorMode: {
     preference: 'system',
@@ -49,5 +50,41 @@ export default defineNuxtConfig({
       ]
     }
   },
-  devtools: { enabled: true }
+  devtools: { enabled: true },
+  pwa: {
+    registerType: 'autoUpdate',
+    manifest: {
+      name: 'Boilerplate App',
+      short_name: 'Boilerplate',
+      description: 'A Nuxt 4 web application',
+      theme_color: '#4A90E2',
+      icons: [
+        {
+          src: '/pwa-icon-192x192.png',
+          sizes: '192x192',
+          type: 'image/png',
+        },
+        {
+          src: '/pwa-icon-512x512.png',
+          sizes: '512x512',
+          type: 'image/png',
+        },
+      ],
+    },
+    workbox: {
+      runtimeCaching: [
+        {
+          urlPattern: /\.(?:png|jpg|jpeg|svg|gif)$/,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'image-cache',
+            expiration: {
+              maxEntries: 100,
+              maxAgeSeconds: 7 * 24 * 60 * 60, // 1 week
+            },
+          },
+        },
+      ],
+    },
+  }
 })

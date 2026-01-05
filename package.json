@@ -11,6 +11,7 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@vite-pwa/nuxt": "^1.1.0",
     "animejs": "^3.2.2",
     "nuxt": "^4.2.2",
     "nuxt-charts": "^2.0.0",
